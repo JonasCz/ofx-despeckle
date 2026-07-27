@@ -46,6 +46,8 @@ void usage() {
         "  --grow N      grow spike threshold        (default 20)\n"
         "  --radius N    max grow radius from seed   (default 4)\n"
         "  --dilate N    final mask dilation, px     (default 1)\n"
+        "  --white-bg-radius N  box radius for near-white background test (default 10, 0 disables)\n"
+        "  --white-bg-margin N  how far below frame peak still counts as white bg (default 60)\n"
         "  --mask-dir D  write green-overlay debug PNGs to D\n"
         "  --first N     first frame to process (1-based, default 1)\n"
         "  --last N      last frame to process  (default: all)\n");
@@ -75,6 +77,8 @@ int main(int argc, char** argv) {
         else if (a == "--grow") intArg(params.growThresh);
         else if (a == "--radius") intArg(params.growRadius);
         else if (a == "--dilate") intArg(params.dilate);
+        else if (a == "--white-bg-radius") intArg(params.whiteBgRadius);
+        else if (a == "--white-bg-margin") intArg(params.whiteBgMargin);
         else if (a == "--first") intArg(firstFrame);
         else if (a == "--last") intArg(lastFrame);
         else if (a == "--mask-dir") {
@@ -119,10 +123,12 @@ int main(int argc, char** argv) {
     if (!maskDir.empty())
         fs::create_directories(maskDir);
 
-    std::printf("despeckle: %d frames (%d..%d of %d), seed=%d stable=%d grow=%d radius=%d dilate=%d\n",
+    std::printf("despeckle: %d frames (%d..%d of %d), seed=%d stable=%d grow=%d radius=%d dilate=%d "
+                "white-bg-radius=%d white-bg-margin=%d\n",
                 hi - lo + 1, lo + 1, hi + 1, total,
                 params.seedThresh, params.stableThresh, params.growThresh,
-                params.growRadius, params.dilate);
+                params.growRadius, params.dilate,
+                params.whiteBgRadius, params.whiteBgMargin);
 
     std::vector<despeckle::FrameStats> stats(static_cast<size_t>(total));
     std::vector<uint8_t> failed(static_cast<size_t>(total), 0);

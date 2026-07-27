@@ -18,6 +18,21 @@ struct Params {
     int growRadius = 4;
     // Final binary dilation of the mask, in pixels.
     int dilate = 1;
+
+    // A white speckle is invisible against an already-white background, and
+    // that's exactly where a panning camera makes text edges misfire as
+    // "spikes toward white" against stable neighbors. To avoid that, the
+    // white (not red/blue) branch of the color gate is skipped wherever the
+    // local neighborhood is already near-white. "Near-white" is decided per
+    // frame, not with a fixed constant: it's the frame's own brightest
+    // large-area level (from the trusted prev/next average, box-averaged
+    // over whiteBgRadius) minus whiteBgMargin. That keeps the cutoff correct
+    // as exposure drifts across a video instead of needing to be re-tuned.
+    // Set whiteBgRadius to 0 to disable this and restore old behavior.
+    int whiteBgRadius = 10;
+    // How far below the frame's peak brightness still counts as "near
+    // white" background for the purpose of suppressing white-spike seeds.
+    int whiteBgMargin = 60;
 };
 
 struct FrameStats {
